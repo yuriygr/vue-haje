@@ -113,7 +113,7 @@
 <script>
 import { Modal, ModalHeader, ModalBody, NButton, ButtonsGroup, Placeholder, PlaceholderLoading, Group } from '@vue-norma/ui'
 
-import { cancelEvent } from '@/app/services/utilities'
+import { cancelEvent, to } from '@/app/services/utilities'
 import AttachmentsForm from '@/components/attachments/Form'
 import { UserItem } from '@/components/user'
 import { useI18n } from 'vue-i18n'
@@ -276,7 +276,7 @@ export default {
       .then(async result => {
         if (this.mode == 'edit') {
           await this.refreshEntry()
-          this.modal.close()
+          this.modals.close()
           return
         }
 
