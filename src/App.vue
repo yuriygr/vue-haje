@@ -60,12 +60,31 @@ export default {
       }
     }
 
+    const handleSwUpdated = ({ detail: registration }) => {
+      toast.info(t('alerts.app_updated'), {
+        timeout: 0,
+        action: {
+          label: t('action.refresh'),
+          onClick: () => {
+            navigator.serviceWorker.addEventListener(
+              'controllerchange',
+              () => window.location.reload(),
+              { once: true }
+            )
+            registration.waiting?.postMessage({ type: 'SKIP_WAITING' })
+          }
+        }
+      })
+    }
+
     onMounted(() => {
       document.addEventListener('click', handleSpoilerClick)
+      document.addEventListener('sw:updated', handleSwUpdated)
     })
 
     onUnmounted(() => {
       document.removeEventListener('click', handleSpoilerClick)
+      document.removeEventListener('sw:updated', handleSwUpdated)
     })
 
     return { t, sse, toast, authStore, appStore, modals }

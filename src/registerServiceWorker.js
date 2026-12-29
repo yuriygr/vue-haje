@@ -19,8 +19,8 @@ if (process.env.NODE_ENV === 'production') {
     updatefound () {
       console.log('New content is downloading.')
     },
-    updated () {
-      const event = new CustomEvent('sw:updated')
+    updated (registration) {
+      const event = new CustomEvent('sw:updated', { detail: registration })
       document.dispatchEvent(event)
       console.log('New content is available; please refresh.')
     },

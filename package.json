@@ -45,6 +45,7 @@
     "url": "git+https://github.com/yuriygr/vue-haje.git"
   },
   "sideEffects": [
+    "./src/registerServiceWorker.js",
     "*.css",
     "*.scss",
     "*.vue"

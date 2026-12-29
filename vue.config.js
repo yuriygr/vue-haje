@@ -49,6 +49,10 @@ module.exports = defineConfig({
       favicon16: 'icons/favicon.ico',
       appleTouchIcon: 'icons/apple-touch-icon.png',
       maskIcon: 'icons/web-app-manifest-512x512.png'
+    },
+    workboxOptions: {
+      navigateFallback: '/index.html',
+      exclude: [/\.map$/, /\.gz$/, /^splash_screens\//, /^CNAME$/, /^robots\.txt$/]
     }
   },
   css: {
