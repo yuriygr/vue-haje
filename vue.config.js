@@ -51,7 +51,19 @@ module.exports = defineConfig({
       maskIcon: 'icons/web-app-manifest-512x512.png'
     },
     workboxOptions: {
-      navigateFallback: '/index.html',
+      // Новый воркер включается сразу, не дожидаясь закрытия вкладок
+      skipWaiting: true,
+      // Не отдавать "/" из кеша в обход сети
+      directoryIndex: null,
+      // Страницы берём из сети, без интернета из кеша
+      runtimeCaching: [{
+        urlPattern: ({ request }) => request.mode === 'navigate',
+        handler: 'NetworkFirst',
+        options: {
+          cacheName: 'pages',
+          precacheFallback: { fallbackURL: '/index.html' }
+        }
+      }],
       exclude: [/\.map$/, /\.gz$/, /^splash_screens\//, /^CNAME$/, /^robots\.txt$/]
     }
   },
