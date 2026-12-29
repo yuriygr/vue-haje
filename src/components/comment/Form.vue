@@ -177,7 +177,7 @@ export default {
 
       this.$api.postJSON(`comment/${this.data.comment_id}`, this.form)
       .then(result => {
-        this.$emit('success', result)
+        this.$emit('success', result.payload)
         this.resetForm()
       })
       .catch(error => {
