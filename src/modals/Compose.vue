@@ -116,6 +116,7 @@ import { Modal, ModalHeader, ModalBody, NButton, ButtonsGroup, Placeholder, Plac
 import { cancelEvent } from '@/app/services/utilities'
 import AttachmentsForm from '@/components/attachments/Form'
 import { UserItem } from '@/components/user'
+import { useI18n } from 'vue-i18n'
 
 import { useDraft } from '@/app/composables/useDraft'
 import { useEntryDraftsStore } from '@/app/store/modules/entry_drafts'
@@ -173,6 +174,7 @@ export default {
     }
   },
   setup() {
+    const { t } = useI18n()
     const authStore = useAuthStore()
     const draftsStore = useEntryDraftsStore()
     const humanizeError = useHumanizeError()
@@ -182,6 +184,7 @@ export default {
     const { mention, mentionDetect, mentionHandleKeydown, updateMentionPosition, mentionPick, mentionClose } = useMention()
     
     return {
+      t, 
       authStore, draftsStore, humanizeError, modals, toast,
       mention, mentionDetect, mentionHandleKeydown, updateMentionPosition, mentionPick, mentionClose
     }
@@ -271,6 +274,12 @@ export default {
 
       return this.$api.postJSON(endpoint, this.form)
       .then(async result => {
+        if (this.mode == 'edit') {
+          await this.refreshEntry()
+          this.modal.close()
+          return
+        }
+
         await this._draft.discardDraft()
         this.clearForm()
         this.modals.close()
@@ -281,6 +290,13 @@ export default {
         this.toast.danger(this.t(`alerts.${error.status}`))
       })
       .finally(_ => this.loading = false)
+    },
+
+    async refreshEntry() {
+      const [error, entry] = await to(this.$api.get(`entry/${this.data.uuid}`))
+      if (error) return
+
+      Object.assign(this.data, { files: false, links: false }, entry)
     },
 
     clearForm() {

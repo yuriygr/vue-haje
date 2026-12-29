@@ -23,7 +23,7 @@ export const useEntryCommentsStore = extendStore(useBase, (store) => ({
   updateComment(comment_id, value) {
     const index = store.data.findIndex(item => item.comment_id === comment_id)
     if (index !== -1) {
-      store.data[index] = value
+      store.data[index] = { ...store.data[index], ...value }
     }
   },
 

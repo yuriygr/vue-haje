@@ -304,14 +304,10 @@ export default {
       this.$popover.close()
     },
     // Edit methods
-    onEditSuccess(data) {
+    onEditSuccess(payload) {
       this.isEdit = false
-      this.$nextTick(() => {
-        this.commentsStore.updateComment({
-          comment_id: data.payload.comment_id,
-          value: data.payload
-        })
-      })
+      Object.assign(this.data, payload)
+      this.commentsStore.updateComment(this.data.comment_id, payload)
     },
     onEditError(error) {
       this.toast.danger(this.t(`alerts.${error.status}`))
