@@ -63,6 +63,7 @@ import { UserItem } from '@/components/user'
 import { useTimeAgo } from '@/app/composables/useTimeAgo.js'
 import { useModals } from '@vue-norma/ui'
 import { useToast } from '@/app/composables/useToast'
+import { useEntryCommentsStore } from '@/app/store/modules/entry_comments'
 
 const CommentForm = defineAsyncComponent(() => import("@/components/comment/Form.vue"))
 const CommentHistoryModal = defineAsyncComponent(() => import("@/modals/_comment/History.vue"))
@@ -128,8 +129,9 @@ export default {
     const { timeAgo } = useTimeAgo()
     const modals = useModals()
     const toast = useToast()
+    const commentsStore = useEntryCommentsStore()
 
-    return { t, timeAgo, modals, toast }
+    return { t, timeAgo, modals, toast, commentsStore }
   },
   computed: {
     elClass() {
@@ -305,7 +307,7 @@ export default {
     onEditSuccess(data) {
       this.isEdit = false
       this.$nextTick(() => {
-        this.$store.dispatch('entry/comments/update_comment', {
+        this.commentsStore.updateComment({
           comment_id: data.payload.comment_id,
           value: data.payload
         })
