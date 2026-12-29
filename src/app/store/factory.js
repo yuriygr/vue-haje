@@ -52,8 +52,10 @@ export const createItemStore = (storeId, endpointBuilder, initialData = {}, init
         this.$api.get(endpoint, this.filters, controller.signal)
       )
 
+      if (this.controller !== controller) return
+
       if (error) {
-        if (!controller.signal.aborted) this.error = error
+        this.error = error
       } else {
         this.data = result
       }
@@ -132,8 +134,10 @@ export const createListStore = (storeId, endpointBuilder, initialFilters = {}, i
         this.$api.get(endpoint, this.filters, controller.signal)
       )
 
+      if (this.controller !== controller) return
+
       if (error) {
-        if (!controller.signal.aborted) this.error = error
+        this.error = error
       } else {
         initial
           ? this.data = result.items
@@ -151,6 +155,8 @@ export const createListStore = (storeId, endpointBuilder, initialFilters = {}, i
     },
 
     async more(prop) {
+      if (this.loading) return
+
       this.filters = { ...this.filters, offset: this.data.length }
       await this.fetch(prop, false)
     },
@@ -159,6 +165,7 @@ export const createListStore = (storeId, endpointBuilder, initialFilters = {}, i
       this.controller?.abort()
       this.data       = JSON.parse(JSON.stringify(initialData))
       this.filters    = JSON.parse(JSON.stringify(initialFilters))
+      this.hasMore    = false
       this.loading    = false
       this.error      = null
       this.controller = null

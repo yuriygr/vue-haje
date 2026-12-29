@@ -41,6 +41,8 @@ function createInstance(options: ApiOptions) {
       return JSON.parse(response.request.response)
     },
     (error) => {
+      if (axios.isCancel(error)) return Promise.reject(error)
+
       if (!error.response) {
         return Promise.reject({
           code: 'network_error',
@@ -94,8 +96,8 @@ export function useApi() {
     return formData
   }
 
-  function get(path: string, params = {}) {
-    return instance.value!.get(path, { params })
+  function get(path: string, params: Record<string, any> | null = {}, signal?: AbortSignal) {
+    return instance.value!.get(path, { params, signal })
   }
 
   function post(
