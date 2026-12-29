@@ -1,5 +1,18 @@
 <template>
   <group>
+    <n-header>{{ t('settings.notifications.push.title') }}</n-header>
+
+    <form-block>
+      <n-button v-if="push == 'on'" @click.prevent="disablePush" size="l" mode="secondary" :disabled="pushLoading">{{ t('settings.notifications.push.disable') }}</n-button>
+      <n-button v-else @click.prevent="enablePush" size="l" :disabled="pushLoading || push != 'off'">{{ t('settings.notifications.push.enable') }}</n-button>
+    </form-block>
+
+    <form-block v-if="push == 'denied' || push == 'unsupported'">
+      {{ t(`settings.notifications.push.${push}`) }}
+    </form-block>
+  </group>
+
+  <group>
     <n-header>{{ t('settings.notifications.events') }}</n-header>
 
     <form-block>
@@ -47,6 +60,7 @@ import { useI18n } from 'vue-i18n'
 import { useMeta } from '@/app/composables/useMeta'
 import { useApi } from '@/app/composables/useApi'
 import { useToast } from '@/app/composables/useToast'
+import { usePush } from '@/app/composables/usePush'
 
 export default {
   name: 'settings-notifications',
@@ -64,17 +78,22 @@ export default {
         badges: false
       },
 
-      loading: true
+      loading: true,
+
+      // Пуши на этом устройстве: unsupported | denied | off | on
+      push: 'off',
+      pushLoading: true
     }
   },
   setup() {
     const { t } = useI18n()
     const api = useApi()
     const toast = useToast()
+    const push = usePush()
 
     useMeta(() => ({ title: t('settings.notifications.title') }))
 
-    return { t, toast, api }
+    return { t, toast, api, pushApi: push }
   },
   methods: {
     // Fetching
@@ -88,6 +107,22 @@ export default {
         this.toast.danger(this.t(`alerts.${error.status}`))
       })
       .finally(_ => this.loading = false)
+    },
+    // Пуши на этом устройстве
+    enablePush() {
+      this.pushLoading = true
+      return this.pushApi.enable()
+      .then(state => this.push = state)
+      .catch(error => {
+        this.toast.danger(this.t(`alerts.${error.status ?? 'unknown_error'}`))
+      })
+      .finally(_ => this.pushLoading = false)
+    },
+    disablePush() {
+      this.pushLoading = true
+      return this.pushApi.disable()
+      .then(state => this.push = state)
+      .finally(_ => this.pushLoading = false)
     },
     // Submit
     submit() {
@@ -104,6 +139,10 @@ export default {
   },
   mounted() {
     this.fetch()
+
+    this.pushApi.state()
+    .then(state => this.push = state)
+    .finally(_ => this.pushLoading = false)
   }
 }
 </script>

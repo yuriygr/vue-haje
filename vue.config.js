@@ -51,6 +51,8 @@ module.exports = defineConfig({
       maskIcon: 'icons/web-app-manifest-512x512.png'
     },
     workboxOptions: {
+      // Обработчики пуш-уведомлений (public/push-sw.js)
+      importScripts: ['push-sw.js'],
       // Новый воркер включается сразу, не дожидаясь закрытия вкладок
       skipWaiting: true,
       // Не отдавать "/" из кеша в обход сети

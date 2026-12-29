@@ -144,6 +144,13 @@
         "mentions": "Mentions",
         "new_post": "New posts",
         "badges": "Badges"
+      },
+      "push": {
+        "title": "Push notifications on this device",
+        "enable": "Enable",
+        "disable": "Disable",
+        "denied": "Notifications are blocked in the browser settings. Allow them for this site and reload the page.",
+        "unsupported": "This browser does not support push notifications. On iPhone, add the site to the Home Screen first."
       }
     },
     "password": {

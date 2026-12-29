@@ -20,6 +20,7 @@ import { to } from '@/app/services/utilities'
 import { AppTabbar, AppContent, AppLayout } from '@/components/_app'
 import { applyMeta, applyDataset } from '@/app/composables/useMeta'
 import { useSSE } from '@/app/composables/useSSE'
+import { usePush } from '@/app/composables/usePush'
 import { useBus } from '@/app/composables/useBus'
 import { useModals } from '@vue-norma/ui'
 import { useToast } from '@/app/composables/useToast'
@@ -62,6 +63,9 @@ export default {
 
     onMounted(() => {
       document.addEventListener('click', handleSpoilerClick)
+
+      // Если пуши на устройстве включены, напоминаем серверу о подписке
+      if (authStore.isAuth) usePush().sync()
     })
 
     onUnmounted(() => {
