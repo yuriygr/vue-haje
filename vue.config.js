@@ -53,6 +53,7 @@ module.exports = defineConfig({
     workboxOptions: {
       // Обработчики пуш-уведомлений (public/push-sw.js)
       importScripts: ['push-sw.js'],
+      clientsClaim: true,
       // Новый воркер включается сразу, не дожидаясь закрытия вкладок
       skipWaiting: true,
       // Не отдавать "/" из кеша в обход сети
@@ -63,7 +64,12 @@ module.exports = defineConfig({
         handler: 'NetworkFirst',
         options: {
           cacheName: 'pages',
-          precacheFallback: { fallbackURL: '/index.html' }
+          precacheFallback: { fallbackURL: '/index.html' },
+          plugins: [{
+            // Любой адрес сайта это один и тот же index.html
+            requestWillFetch: async () => new Request('/index.html', { cache: 'no-cache' }),
+            cacheKeyWillBeUsed: async () => '/index.html'
+          }]
         }
       }],
       exclude: [/\.map$/, /\.gz$/, /^splash_screens\//, /^CNAME$/, /^robots\.txt$/]
